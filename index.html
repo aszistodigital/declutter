@@ -55,7 +55,23 @@ h1 em{font-style:italic}
 .howto h2{font-family:var(--serif);font-weight:400;font-size:34px;margin-bottom:12px}
 .howto ol{padding-left:20px;display:grid;gap:8px;line-height:1.45}
 .qr{width:170px;text-align:center;font-size:13px;color:var(--mute)}
-.qr img{width:170px;height:170px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:6px}
+.qr button{display:block;width:170px;cursor:zoom-in;border-radius:10px;transition:transform .15s}
+.qr button:hover{transform:scale(1.03)}
+.qr button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.qr img{display:block;width:170px;height:170px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:6px}
+.qr .hint{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.mlink{margin-top:16px;line-height:1.45}
+.mlink a{font-weight:600;text-underline-offset:3px}
+/* QR popup */
+#qrDlg{border:0;padding:0;background:transparent;width:100%;height:100%;max-width:none;max-height:none;margin:0}
+#qrDlg::backdrop{background:rgba(13,13,13,.7);backdrop-filter:blur(4px)}
+.qrbig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:94vh;overflow:auto;background:var(--paper);border-radius:24px;padding:26px 22px 24px;text-align:center;animation:pop2 .35s cubic-bezier(.2,.9,.3,1.2)}
+.qrbig .x{position:absolute;top:12px;right:12px;float:none;margin:0}
+.qrbig h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1;margin:6px 0 16px}
+.qrbig img{display:block;width:100%;max-width:400px;aspect-ratio:1;object-fit:contain;margin:0 auto;background:#fff;border-radius:16px;border:1px solid var(--line)}
+.qrbig p{font-size:14px;color:var(--mute);margin:12px 0 16px;line-height:1.45}
+.qrbig .pill{width:100%;justify-content:center;padding:15px;font-size:16px;text-decoration:none}
+.qrbig .raw{display:block;margin-top:10px;font-size:14px;font-weight:600;text-underline-offset:3px}
 
 /* toolbar */
 .toolbar{position:sticky;top:0;z-index:20;padding:14px var(--pad);background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -106,7 +122,7 @@ main{padding:22px var(--pad) 80px}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(244,240,234,.92);color:var(--ink);display:none;place-items:center;font-size:18px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:2}
 .nav.l{left:8px}.nav.r{right:8px}
 @media(hover:hover){.card:hover .nav{display:grid}}
-.code{position:absolute;top:10px;left:10px;font-family:var(--mono);font-size:11px;background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:6px;letter-spacing:.04em}
+.size{position:absolute;top:10px;left:10px;font-family:var(--mono);font-size:11px;background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:6px;letter-spacing:.04em}
 .tag{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--paper);color:var(--ink)}
 .tag.res{background:var(--reserved)}
 .tag.free{background:var(--paper)}
@@ -280,8 +296,9 @@ body{padding-bottom:64px}
     <div>
       <h2>How to buy</h2>
       <ol id="rules"></ol>
+      <p class="mlink">Or message me directly on Messenger: <a id="msgLink" href="#" target="_blank" rel="noopener"></a></p>
     </div>
-    <div class="qr" id="qrWrap"><img src="qr.png" alt="Messenger QR code" onerror="document.getElementById('qrWrap').remove()"><div>Scan to message me</div></div>
+    <div class="qr" id="qrWrap"><button type="button" id="qrBtn" aria-label="Show the Messenger QR code bigger"><img src="qr.png" alt="Messenger QR code" onerror="document.getElementById('qrWrap').remove()"></button><div>Scan to message me</div><div class="hint">Tap to enlarge</div></div>
   </div></div></section>
 
   <div class="toolbar">
@@ -336,6 +353,14 @@ body{padding-bottom:64px}
   <span class="go" id="fbarGo">Cart</span>
 </div>
 <dialog id="promo"><div class="promo" id="promoBox"></div></dialog>
+<dialog id="qrDlg"><div class="qrbig">
+  <button class="x" aria-label="Close" id="qrX">×</button>
+  <h2>Message me</h2>
+  <img src="qr.png" alt="Messenger QR code">
+  <p>Scan with your phone camera to open our chat on Messenger.</p>
+  <a class="pill solid" id="qrOpen" href="#" target="_blank" rel="noopener">Open Messenger</a>
+  <a class="raw" id="qrRaw" href="#" target="_blank" rel="noopener"></a>
+</div></dialog>
 
 <script>
 /* ============ SETTINGS: edit these ============ */
@@ -570,13 +595,13 @@ function cardHTML(i,k){
   const quick = (!sold && !isRes(i) && !isFree(i)) ? `<span class="quick${inCart(i.code)?" in":""}" role="button" aria-label="${inCart(i.code)?"Remove from cart":"Add to cart"}" data-quick="${esc(i.code)}">${inCart(i.code)?"✓":"+"}</span>` : "";
   const many=ims.length>1;
   const media = ims.length ? `<div class="track">${ims.map((m,n)=>`<img loading="lazy" src="${esc(m.thumb||m.src)}" alt="${esc(i.name)}${n?" photo "+(n+1):""}">`).join("")}</div>`
-    : `<div class="empty-ph"><div>${esc(i.code)}<small>Photo soon</small></div></div>`;
+    : `<div class="empty-ph"><div>Photo soon</div></div>`;
   return `<div class="card${sold?" sold":""}" role="button" tabindex="0" style="animation-delay:${Math.min(k,16)*45}ms" data-code="${esc(i.code)}">
-    <div class="ph">${media}<span class="code">${esc(i.code)}</span>${tag}${quick}
+    <div class="ph">${media}${i.size?`<span class="size">${esc(i.size)}</span>`:""}${tag}${quick}
       ${many?`<span class="nav l" role="button" aria-label="Previous photo" data-nav="-1">‹</span><span class="nav r" role="button" aria-label="Next photo" data-nav="1">›</span>`:""}</div>
     ${many?`<div class="cdots">${ims.map((_,n)=>`<i class="${n?"":"on"}"></i>`).join("")}</div>`:`<div class="cdots"></div>`}
     <div class="info"><div class="brand">${esc(i.brand||i.section)}</div><div class="name">${esc(i.name)}</div>
-      <div class="line"><span>${esc(i.size?"Size "+i.size:"")}${i.size&&i.cond?" · ":""}${esc(i.cond)}</span>${price}</div></div>
+      <div class="line"><span>${esc(i.cond)}</span>${price}</div></div>
   </div>`;
 }
 function render(){
@@ -627,7 +652,6 @@ function openItem(code, keepScroll){
         ${i.size?`<dt>Size</dt><dd>${esc(i.size)}</dd>`:""}
         ${i.cond?`<dt>Condition</dt><dd>${esc(i.cond)}</dd>`:""}
         <dt>Status</dt><dd>${sold?(isFree(i)?"Given away":"Sold"):res?"Reserved":"Available"}</dd>
-        <dt>Ships from</dt><dd>${esc(CONFIG.location)}</dd>
       </dl>
       ${i.desc?`<p class="desc">${linkify(i.desc)}</p>`:""}
       ${isFree(i)?`<div class="freebox">Freebies come with orders: every ₱${CONFIG.freebieEvery} in one order gets you 1, max ${CONFIG.freebieMax} per person. You choose when you pay.</div>`:""}
@@ -672,6 +696,13 @@ $("#marq").innerHTML = [...mq,...mq,...mq,...mq].map(t=>`<span>${esc(t)} ✦</sp
 $("#howBtn").onclick=()=>{const o=$("#howto").classList.toggle("open");$("#howBtn").classList.toggle("on",o);$("#howBtn").setAttribute("aria-expanded",o)};
 $("#filterBtn").onclick=()=>{const o=$("#panel").classList.toggle("open");$("#filterBtn").setAttribute("aria-expanded",o)};
 $("#msgTop").onclick=()=>window.open(CONFIG.messenger,"_blank");
+const msgShort = CONFIG.messenger.replace(/^https?:\/\//,"");
+["#msgLink","#qrRaw"].forEach(s=>{const a=$(s);a.href=CONFIG.messenger;a.textContent=msgShort});
+$("#qrOpen").href=CONFIG.messenger;
+const qrDlg=$("#qrDlg");
+$("#qrBtn").onclick=()=>{ if(!qrDlg.open) qrDlg.showModal() };
+$("#qrX").onclick=()=>qrDlg.close();
+qrDlg.addEventListener("click",e=>{ if(e.target===qrDlg) qrDlg.close() });
 $("#cartBtn").onclick=openCart;
 $("#fbar").onclick=barClick; $("#fbar").onkeydown=e=>{ if(e.key==="Enter") barClick() };
 let qt; $("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value;render()},120)});
