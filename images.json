@@ -442,5 +442,17 @@
    "src": "images/F-005-1.jpg",
    "thumb": "images/thumb/F-005-1.jpg"
   }
+ ],
+ "F-006": [
+  {
+   "store": true,
+   "src": "images/F-006-1.jpg",
+   "thumb": "images/thumb/F-006-1.jpg"
+  },
+  {
+   "store": true,
+   "src": "images/F-006-2.jpg",
+   "thumb": "images/thumb/F-006-2.jpg"
+  }
  ]
 }
