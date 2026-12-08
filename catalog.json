@@ -18,7 +18,7 @@
   "Size": "XS",
   "Condition": "Like new",
   "Price": "₱299",
-  "Status": "Reserved",
+  "Status": "",
   "Description": ""
  },
  {
@@ -62,7 +62,7 @@
   "Size": "S",
   "Condition": "Brand new/Unused",
   "Price": "₱899",
-  "Status": "",
+  "Status": "Reserved",
   "Description": ""
  },
  {
@@ -447,7 +447,7 @@
   "Size": "",
   "Condition": "Brand new/Unused",
   "Price": "",
-  "Status": "",
+  "Status": "Reserved",
   "Description": ""
  }
 ]
