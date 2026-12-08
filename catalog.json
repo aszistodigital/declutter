@@ -253,6 +253,17 @@
   "Description": ""
  },
  {
+  "Code": "X-005",
+  "Brand": "Gymshark",
+  "Item name": "gray sportswear set",
+  "Type": "Set/Bodysuit",
+  "Size": "",
+  "Condition": "",
+  "Price": "",
+  "Status": "",
+  "Description": ""
+ },
+ {
   "Code": "T-001",
   "Brand": "Shein",
   "Item name": "fringe halter top in beige",
@@ -282,7 +293,7 @@
   "Size": "XS",
   "Condition": "Like new",
   "Price": "₱99",
-  "Status": "",
+  "Status": "VOID",
   "Description": ""
  },
  {
