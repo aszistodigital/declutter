@@ -7,7 +7,7 @@
   "Size": "XS",
   "Condition": "Like new",
   "Price": "₱299",
-  "Status": "",
+  "Status": "Reserved",
   "Description": ""
  },
  {
@@ -106,7 +106,7 @@
   "Size": "S",
   "Condition": "Gently used",
   "Price": "₱199",
-  "Status": "",
+  "Status": "Reserved",
   "Description": ""
  },
  {
@@ -152,6 +152,50 @@
   "Price": "₱399",
   "Status": "Reserved",
   "Description": "Removable pads/cups"
+ },
+ {
+  "Code": "P-015",
+  "Brand": "Shein",
+  "Item name": "red highwaist polewear set",
+  "Type": "Set/Bodysuit",
+  "Size": "S",
+  "Condition": "Gently used",
+  "Price": "₱299",
+  "Status": "",
+  "Description": ""
+ },
+ {
+  "Code": "P-016",
+  "Brand": "Shein",
+  "Item name": "black and blue polewear set",
+  "Type": "Set/Bodysuit",
+  "Size": "S",
+  "Condition": "Gently used",
+  "Price": "₱299",
+  "Status": "",
+  "Description": ""
+ },
+ {
+  "Code": "P-017",
+  "Brand": "Shein",
+  "Item name": "floral ruched swimwear set",
+  "Type": "Set/Bodysuit",
+  "Size": "XS",
+  "Condition": "Brand new/Unused",
+  "Price": "₱180",
+  "Status": "",
+  "Description": ""
+ },
+ {
+  "Code": "P-018",
+  "Brand": "Shein",
+  "Item name": "checkered polewear set",
+  "Type": "Set/Bodysuit",
+  "Size": "M",
+  "Condition": "Brand new/Unused",
+  "Price": "₱199",
+  "Status": "",
+  "Description": ""
  },
  {
   "Code": "X-001",
@@ -304,7 +348,7 @@
   "Size": "FS",
   "Condition": "Brand new/Unused",
   "Price": "",
-  "Status": "",
+  "Status": "Reserved",
   "Description": ""
  },
  {
@@ -359,7 +403,7 @@
   "Size": "",
   "Condition": "Brand new/Unused",
   "Price": "",
-  "Status": "",
+  "Status": "Reserved",
   "Description": "4 g, with vitamin E, hyaluronic acid and jojoba oil"
  },
  {
@@ -372,5 +416,38 @@
   "Price": "",
   "Status": "",
   "Description": "Fits 24 to 26 cm feet, still in packaging"
+ },
+ {
+  "Code": "F-008",
+  "Brand": "Mellme",
+  "Item name": "Meow blush",
+  "Type": "Other",
+  "Size": "",
+  "Condition": "Brand new/Unused",
+  "Price": "",
+  "Status": "",
+  "Description": ""
+ },
+ {
+  "Code": "F-009",
+  "Brand": "Mellme",
+  "Item name": "Sweetener lip gloss",
+  "Type": "Other",
+  "Size": "",
+  "Condition": "Brand new/Unused",
+  "Price": "",
+  "Status": "",
+  "Description": ""
+ },
+ {
+  "Code": "F-010",
+  "Brand": "JMCY",
+  "Item name": "Brown eyeliner gel pencil",
+  "Type": "Other",
+  "Size": "",
+  "Condition": "Brand new/Unused",
+  "Price": "",
+  "Status": "",
+  "Description": ""
  }
 ]
