@@ -237,6 +237,12 @@
  ],
  "P-014": [
   {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-014-3.jpg",
+   "thumb": "images/thumb/P-014-3.jpg"
+  },
+  {
    "src": "images/P-014-1.jpg",
    "thumb": "images/thumb/P-014-1.jpg",
    "store": false
@@ -266,6 +272,12 @@
   }
  ],
  "X-002": [
+  {
+   "store": true,
+   "fit": "contain",
+   "src": "images/X-002-3.jpg",
+   "thumb": "images/thumb/X-002-3.jpg"
+  },
   {
    "src": "images/X-002-1.jpg",
    "thumb": "images/thumb/X-002-1.jpg",
@@ -342,6 +354,12 @@
   }
  ],
  "B-003": [
+  {
+   "store": true,
+   "fit": "contain",
+   "src": "images/B-003-3.jpg",
+   "thumb": "images/thumb/B-003-3.jpg"
+  },
   {
    "src": "images/B-003-1.jpg",
    "thumb": "images/thumb/B-003-1.jpg",
