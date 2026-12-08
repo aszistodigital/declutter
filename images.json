@@ -391,6 +391,12 @@
  ],
  "D-002": [
   {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/D-002-3.jpg",
+   "thumb": "images/thumb/D-002-3.jpg"
+  },
+  {
    "src": "images/D-002-1.jpg",
    "thumb": "images/thumb/D-002-1.jpg",
    "store": false
