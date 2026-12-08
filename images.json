@@ -668,5 +668,96 @@
    "src": "images/F-010-1.jpg",
    "thumb": "images/thumb/F-010-1.jpg"
   }
+ ],
+ "P-019": [
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-019-3.jpg",
+   "thumb": "images/thumb/P-019-3.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-019-1.jpg",
+   "thumb": "images/thumb/P-019-1.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-019-2.jpg",
+   "thumb": "images/thumb/P-019-2.jpg"
+  }
+ ],
+ "X-003": [
+  {
+   "store": false,
+   "src": "images/X-003-1.jpg",
+   "thumb": "images/thumb/X-003-1.jpg"
+  },
+  {
+   "store": true,
+   "fit": "contain",
+   "src": "images/X-003-3.jpg",
+   "thumb": "images/thumb/X-003-3.jpg"
+  },
+  {
+   "store": true,
+   "fit": "contain",
+   "src": "images/X-003-4.jpg",
+   "thumb": "images/thumb/X-003-4.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/X-003-2.jpg",
+   "thumb": "images/thumb/X-003-2.jpg"
+  }
+ ],
+ "X-004": [
+  {
+   "store": true,
+   "src": "images/X-004-3.jpg",
+   "thumb": "images/thumb/X-004-3.jpg"
+  },
+  {
+   "store": true,
+   "fit": "contain",
+   "src": "images/X-004-4.jpg",
+   "thumb": "images/thumb/X-004-4.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/X-004-1.jpg",
+   "thumb": "images/thumb/X-004-1.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/X-004-2.jpg",
+   "thumb": "images/thumb/X-004-2.jpg"
+  }
+ ],
+ "X-005": [
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/X-005-2.jpg",
+   "thumb": "images/thumb/X-005-2.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/X-005-1.jpg",
+   "thumb": "images/thumb/X-005-1.jpg"
+  }
+ ],
+ "F-011": [
+  {
+   "store": true,
+   "fit": "contain",
+   "src": "images/F-011-2.jpg",
+   "thumb": "images/thumb/F-011-2.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/F-011-1.jpg",
+   "thumb": "images/thumb/F-011-1.jpg"
+  }
  ]
 }

@@ -198,6 +198,17 @@
   "Description": ""
  },
  {
+  "Code": "P-019",
+  "Brand": "Zadika Couture",
+  "Item name": "black and purple chrome hearts set",
+  "Type": "Set/Bodysuit",
+  "Size": "S",
+  "Condition": "Gently used",
+  "Price": "₱450",
+  "Status": "",
+  "Description": ""
+ },
+ {
   "Code": "X-001",
   "Brand": "Adidas",
   "Item name": "adjustable sports bra",
@@ -220,6 +231,28 @@
   "Description": ""
  },
  {
+  "Code": "X-003",
+  "Brand": "Nike",
+  "Item name": "Sports bra set of 2",
+  "Type": "Sports bra",
+  "Size": "XS",
+  "Condition": "Like new",
+  "Price": "₱499",
+  "Status": "",
+  "Description": "2 for the price of one!"
+ },
+ {
+  "Code": "X-004",
+  "Brand": "Speedo",
+  "Item name": "racerback one piece",
+  "Type": "Swimwear",
+  "Size": "XS",
+  "Condition": "Brand new/Unused",
+  "Price": "₱399",
+  "Status": "",
+  "Description": ""
+ },
+ {
   "Code": "T-001",
   "Brand": "Shein",
   "Item name": "fringe halter top in beige",
@@ -238,6 +271,17 @@
   "Size": "XS",
   "Condition": "Like new",
   "Price": "₱180",
+  "Status": "",
+  "Description": ""
+ },
+ {
+  "Code": "T-003",
+  "Brand": "Shein",
+  "Item name": "nude bodysuit",
+  "Type": "Set/Bodysuit",
+  "Size": "XS",
+  "Condition": "Like new",
+  "Price": "₱99",
   "Status": "",
   "Description": ""
  },
@@ -448,6 +492,17 @@
   "Condition": "Brand new/Unused",
   "Price": "",
   "Status": "Reserved",
+  "Description": ""
+ },
+ {
+  "Code": "F-011",
+  "Brand": "Shein",
+  "Item name": "Scarf",
+  "Type": "Accessory / Gear",
+  "Size": "FS",
+  "Condition": "Brand new/Unused",
+  "Price": "",
+  "Status": "",
   "Description": ""
  }
 ]
