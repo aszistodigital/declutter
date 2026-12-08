@@ -18,7 +18,7 @@
   "Size": "XS",
   "Condition": "Like new",
   "Price": "₱299",
-  "Status": "",
+  "Status": "Reserved",
   "Description": ""
  },
  {
@@ -51,7 +51,7 @@
   "Size": "S",
   "Condition": "Gently used",
   "Price": "₱450",
-  "Status": "",
+  "Status": "Reserved",
   "Description": ""
  },
  {
@@ -128,7 +128,7 @@
   "Size": "XS",
   "Condition": "Brand new/Unused",
   "Price": "₱199",
-  "Status": "",
+  "Status": "Reserved",
   "Description": ""
  },
  {
@@ -139,7 +139,7 @@
   "Size": "XS",
   "Condition": "Like new",
   "Price": "₱150",
-  "Status": "",
+  "Status": "Reserved",
   "Description": "Removable pads/cups"
  },
  {
@@ -282,7 +282,7 @@
   "Size": "XS",
   "Condition": "Brand new/Unused",
   "Price": "₱199",
-  "Status": "",
+  "Status": "Reserved",
   "Description": ""
  },
  {
