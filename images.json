@@ -224,15 +224,15 @@
  ],
  "P-013": [
   {
-   "store": true,
-   "fit": "contain",
-   "src": "images/P-013-2.jpg",
-   "thumb": "images/thumb/P-013-2.jpg"
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-013-3.jpg",
+   "thumb": "images/thumb/P-013-3.jpg"
   },
   {
-   "store": false,
    "src": "images/P-013-1.jpg",
-   "thumb": "images/thumb/P-013-1.jpg"
+   "thumb": "images/thumb/P-013-1.jpg",
+   "store": false
   }
  ],
  "P-014": [
