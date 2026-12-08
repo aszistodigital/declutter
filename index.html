@@ -212,6 +212,19 @@ footer{padding:40px var(--pad) 60px;border-top:1px solid var(--line);font-size:1
 .meter .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.2);margin-top:10px;overflow:hidden}
 .meter .bar i{display:block;height:100%;background:var(--paper);border-radius:9px}
 .meter button{margin-top:10px;color:var(--paper);text-decoration:underline;font-weight:600}
+.fpick{margin:16px 0;padding:14px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card)}
+.fpick h3{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.fpick .fsub{font-size:14px;color:var(--mute);margin:4px 0 12px;line-height:1.4}
+.fgrid{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:104px;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.ftile{position:relative;text-align:left;scroll-snap-align:start;border:2px solid transparent;border-radius:10px;padding:4px;background:transparent;transition:border-color .15s}
+.ftile img,.ftile .noimg{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;background:var(--soft)}
+.ftile span{display:block;font-size:12px;font-weight:600;line-height:1.25;margin-top:6px}
+.ftile span::first-letter{text-transform:uppercase}
+.ftile .fc{font-family:var(--mono);font-size:10px;color:var(--mute);font-weight:400;margin-top:2px}
+.ftile.on{border-color:var(--ink)}
+.ftile .ck{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.ftile.on .ck{background:var(--ink);color:var(--paper)}
+.fnone{margin-top:10px;font-size:13px;text-decoration:underline;color:var(--mute)}
 .warn{margin:10px 0;padding:12px;border-radius:10px;background:var(--reserved);font-size:14px}
 .totals{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;font-size:15px}
 .totals b{font-family:var(--serif);font-weight:400;font-size:32px}
@@ -373,7 +386,7 @@ const CONFIG = {
   // Paste the "Publish to web" CSV link of the Catalog tab here. Leave "" to use catalog.json only.
   sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9oQRgcpe3ROST4h8k8eIaufTEBCWWNcnhI29K09ScqyVxkXdlHMVrfbXaFABTAeKi4a0k72o9u9KL/pub?gid=11&single=true&output=csv",
   freebieEvery: 500,
-  freebieMax: 2,
+  freebieMax: 1,   // one freebie per person
   delivery: [
     ["Meetup or pickup in Fairview, QC", "We'll agree on a spot and time."],
     ["Lalamove or Grab from Fairview", "You book and pay for the ride."],
@@ -384,7 +397,7 @@ const CONFIG = {
     "First to send an order with the code gets it. Reserved items are held for 24 hours, then go to the next in line.",
     "Payment via GCash or bank transfer.",
     "Ships from Fairview, Quezon City. Meetup or pickup in Fairview, or book Lalamove or Grab yourself (fee on you). Provincial orders ship via J&T, shipping on you.",
-    "Every ₱500 in one order gets you 1 free item from the Freebies section, max 2 per person. You pick your freebies when you pay on Messenger. Freebies aren't sold or shipped on their own.",
+    "Spend ₱500 in one order and you get 1 free item from the Freebies section. One freebie per person. Pick yours in your cart before you check out. Freebies aren't sold or shipped on their own.",
     "All items are preloved and sold as is unless marked brand new. No returns."
   ]
 };
@@ -415,13 +428,38 @@ const paid = () => cartItems().filter(i=>!isFree(i));
 const freeIn = () => cartItems().filter(isFree);
 const subtotal = () => paid().reduce((s,i)=>s+(i.price||0),0);
 const eligible = () => Math.min(CONFIG.freebieMax, Math.floor(subtotal()/CONFIG.freebieEvery));
+
+/* ---------- freebie pick (max 1) ---------- */
+// tc_free: "auto" = pick one for them, "none" = they unselected, otherwise the chosen F code.
+// Picking doesn't reserve anything; Trixie confirms on Messenger.
+let FREE_PICK = store.get("tc_free", "auto");
+const freePool = () => ITEMS.filter(i=>isFree(i)&&!isGone(i));
+function chosenFree(){
+  if(eligible()<1) return null;
+  const pool=freePool(); if(!pool.length) return null;
+  if(FREE_PICK==="none") return null;
+  const hit=pool.find(i=>i.code===FREE_PICK); if(hit) return hit;
+  // auto, or their pick is no longer available: choose one at random so not everyone lands on the same freebie
+  const auto=pool[Math.floor(Math.random()*pool.length)];
+  FREE_PICK=auto.code; store.set("tc_free",FREE_PICK);
+  return auto;
+}
+function pickFree(code){
+  FREE_PICK = (FREE_PICK===code) ? "none" : code;   // tapping your current pick unselects it
+  store.set("tc_free",FREE_PICK); renderBar(); refreshViews();
+}
+
 function addToCart(code){
   const i=ITEMS.find(x=>x.code===code); if(!i||isSold(i)||isRes(i)||inCart(code)) return;
-  if(isFree(i)){ toast("You pick your freebies when you pay on Messenger."); return }
+  if(isFree(i)){
+    if(eligible()) { pickFree(code); toast(FREE_PICK===code?"Set as your freebie.":"Freebie removed."); }
+    else toast(`Spend ${peso(CONFIG.freebieEvery)} to pick a freebie.`);
+    return;
+  }
   const before=eligible();
   CART.push(code); saveCart(); refreshViews();
   const after=eligible();
-  toast(after>before ? `Added! You've unlocked ${after} freebie${after===1?"":"s"}.` : "Added to your cart.");
+  toast(after>before ? "Added! You've unlocked a freebie. Pick it in your cart." : "Added to your cart.");
 }
 function removeFromCart(code){ CART=CART.filter(c=>c!==code); saveCart(); refreshViews() }
 function toggleCart(code){ inCart(code)?removeFromCart(code):addToCart(code) }
@@ -432,20 +470,28 @@ function orderMessage(){
   const lines=[`Hi ${CONFIG.sellerName}! I'd like to order:`];
   paid().forEach(i=>lines.push(`• ${i.code} ${i.brand?i.brand+" ":""}${i.brand?i.name:cap(i.name)}${i.size?" ("+i.size+")":""}, ${i.price?peso(i.price):"price to confirm"}`));
   lines.push(`Subtotal: ${peso(subtotal())}${paid().some(i=>!i.price)?" + items to confirm":""}`);
-  if(eligible()) lines.push(`Freebies unlocked: ${eligible()} (I'll pick when I pay)`);
+  if(eligible()){ const f=chosenFree(); lines.push(f ? `Freebie: ${f.code} ${f.brand?f.brand+" ":""}${f.brand?f.name:cap(f.name)}` : "Freebie: none picked"); }
   lines.push(`Delivery: ${CONFIG.delivery[BUYER.delivery]?.[0]||""}`);
   if(BUYER.name.trim()) lines.push(`Name: ${BUYER.name.trim()}`);
   if(BUYER.note.trim()) lines.push(`Note: ${BUYER.note.trim()}`);
   return lines.join("\n");
 }
 function renderCart(){
-  const items=paid(), p=items, f=[], sub=subtotal(), el=eligible();
-  const nextAt = CONFIG.freebieEvery*(el+1);
-  const over = f.length>el;
-  const meter = el>=CONFIG.freebieMax
-    ? `You've unlocked the max ${CONFIG.freebieMax} freebies.`
-    : `Spend ${peso(nextAt-sub)} more to unlock ${el?"another":"a"} freebie.`;
-  const pct = Math.min(100, el>=CONFIG.freebieMax?100:((sub % CONFIG.freebieEvery)/CONFIG.freebieEvery)*100);
+  const items=paid(), p=items, sub=subtotal(), el=eligible();
+  const pct = Math.min(100, (sub/CONFIG.freebieEvery)*100);
+  const pick = chosenFree(), pool = freePool();
+  const tile = i => { const im=imgsOf(i.code)[0], on=pick&&pick.code===i.code; return `<button class="ftile${on?" on":""}" data-pick="${esc(i.code)}" aria-pressed="${on}">
+      ${im?`<img src="${esc(im.thumb||im.src)}" alt="">`:`<div class="noimg"></div>`}<i class="ck">${on?"✓":""}</i>
+      <span>${esc(i.name)}</span><div class="fc">${esc(i.code)}</div></button>` };
+  const freeBlock = !p.length ? "" : el && pool.length
+    ? `<div class="fpick"><h3>Your free item</h3>
+        <p class="fsub">${pick?`You picked <b>${esc(pick.name)}</b>. Tap another to swap, or tap it again to remove.`:"Tap one to pick your freebie. You can choose 1."}</p>
+        <div class="fgrid" id="fgrid">${pool.map(tile).join("")}</div>
+        ${pick?`<button class="fnone" id="noFree">I don't need a freebie</button>`:""}</div>`
+    : el ? ""
+    : `<div class="meter"><div>Spend ${peso(CONFIG.freebieEvery-sub)} more to unlock a free item. One per person.</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <button id="pickFree">See the freebies</button></div>`;
   const row = i => { const im=imgsOf(i.code)[0]; return `<div class="citem">
       ${im?`<img src="${esc(im.thumb||im.src)}" alt="">`:`<div class="noimg"></div>`}
       <div><div class="c">${esc(i.code)}${isFree(i)?" · Freebie":""}</div><div class="t">${esc(i.name)}</div>
@@ -456,10 +502,7 @@ function renderCart(){
     <div class="dscroll">
       ${!items.length?`<div class="emptycart"><p>Nothing in here yet.</p><button class="pill" id="keepShop">Start browsing</button></div>`:`
       ${p.map(row).join("")}
-      ${p.length?`<div class="meter"><div>${el?`You've unlocked <b>${el} freebie${el===1?"":"s"}</b>. `:""}${el>=CONFIG.freebieMax?"That's the max per person.":meter}</div>
-        <div class="bar"><i style="width:${pct}%"></i></div>
-        <div style="margin-top:8px;opacity:.85">You'll pick your freebie${el>1?"s":""} when you pay on Messenger.</div>
-        <button id="pickFree">See the freebies</button></div>`:""}
+      ${freeBlock}
       <div class="totals"><span>Subtotal</span><b>${peso(sub)}</b></div>
       <div class="form">
         <div><label>How do you want to get it?</label>
@@ -474,22 +517,25 @@ function renderCart(){
   const ks=$("#keepShop"); if(ks) ks.onclick=()=>$("#cartDlg").close();
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>removeFromCart(b.dataset.rm));
   const pf=$("#pickFree"); if(pf) pf.onclick=()=>{ $("#cartDlg").close(); state.section="Freebies"; buildFilters(); render(); document.querySelector(".toolbar").scrollIntoView({behavior:"smooth"}) };
+  document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>pickFree(b.dataset.pick));
+  scrollToPick();
+  const nf=$("#noFree"); if(nf) nf.onclick=()=>{ FREE_PICK="none"; store.set("tc_free",FREE_PICK); renderBar(); refreshViews() };
   document.querySelectorAll("input[name=deliv]").forEach(r=>r.onchange=()=>{BUYER.delivery=+r.value;store.set("tc_buyer",BUYER)});
   const bn=$("#bname"); if(bn) bn.oninput=()=>{BUYER.name=bn.value;store.set("tc_buyer",BUYER)};
   const bt=$("#bnote"); if(bt) bt.oninput=()=>{BUYER.note=bt.value;store.set("tc_buyer",BUYER)};
   const co=$("#checkout"); if(co) co.onclick=()=>sendMsg(orderMessage(), "Order copied. Paste it in Messenger and send.");
 }
-function openCart(){ renderCart(); const d=$("#cartDlg"); if(!d.open) d.showModal() }
+function scrollToPick(){ const fg=$("#fgrid"), fon=fg&&fg.querySelector(".ftile.on"); if(fon) fg.scrollLeft = Math.max(0, fon.offsetLeft - 4) }
+function openCart(){ renderCart(); const d=$("#cartDlg"); if(!d.open) d.showModal(); scrollToPick() }
 
 /* ---------- freebie bar ---------- */
 function renderBar(){
   const sub=subtotal(), el=eligible(), max=CONFIG.freebieMax, every=CONFIG.freebieEvery;
   let t;
-  if(!paid().length) t=`<b>Free items with every order.</b> Every ${peso(every)} gets you 1 freebie, up to ${max}.`;
-  else if(el>=max) t=`<b>You're eligible for ${max} freebies!</b> That's the max. Pick them when you pay.`;
-  else if(el) t=`<b>You're eligible for ${el} freebie.</b> Add ${peso(every*(el+1)-sub)} more for another.`;
+  if(!paid().length) t=`<b>Spend ${peso(every)}, get a free item.</b> One freebie per person.`;
+  else if(el){ const f=chosenFree(); t = f ? `<b>Your freebie: ${esc(f.name)}.</b> Change it in your cart.` : `<b>You've unlocked a freebie!</b> Pick it in your cart.`; }
   else t=`<b>Add ${peso(every-sub)} more</b> to get a free item.`;
-  const pct = el>=max?100:((sub%every)/every)*100;
+  const pct = el?100:Math.min(100,(sub/every)*100);
   $("#fbarTxt").innerHTML=t; $("#fbarProg").style.width=pct+"%";
   $("#fbarGo").textContent = paid().length ? `Cart (${paid().length})` : "See freebies";
 }
@@ -505,9 +551,9 @@ function showPromo(force){
   $("#promoBox").innerHTML=`<button class="x" aria-label="Close" id="promoX">×</button>
     <div class="ptop"><div class="pk">Freebies with every order</div>
       <h2>Spend ${peso(CONFIG.freebieEvery)},<br><em>get one free.</em></h2>
-      <p>Every ${peso(CONFIG.freebieEvery)} in one order gets you a free item from my freebie pile. Up to ${CONFIG.freebieMax} per person.</p></div>
+      <p>Spend ${peso(CONFIG.freebieEvery)} in one order and pick a free item from my freebie pile. One per person.</p></div>
     ${frees.length?`<div class="pstrip"><div class="prow">${row}${row}${frees.length<4?row+row:""}</div></div>`:""}
-    <div class="psteps"><div><b>1</b>Add items to your cart</div><div><b>2</b>Check out on Messenger</div><div><b>3</b>Pick your freebie${CONFIG.freebieMax>1?"s":""} when you pay</div></div>
+    <div class="psteps"><div><b>1</b>Add items to your cart</div><div><b>2</b>Pick your freebie in the cart</div><div><b>3</b>Check out on Messenger</div></div>
     <div class="pbtns"><button class="pill solid" id="promoShop">Start shopping</button><button class="pill" id="promoFree">See all freebies</button></div>`;
   const d=$("#promo"); if(!d.open) d.showModal();
   try{sessionStorage.setItem("tc_promo","1")}catch(e){}
@@ -593,8 +639,9 @@ function filtered(){
 const imgsOf = code => IMAGES[code] || [];
 function cardHTML(i,k){
   const ims=imgsOf(i.code); const sold=isSold(i), gone=isGone(i);
-  const tag = gone?"": isFree(i)?'<span class="tag free">Freebie</span>':"";
-  const price = isFree(i) ? '<span class="price ask">Free with ₱500</span>' : i.price? `<span class="price">${peso(i.price)}</span>` : '<span class="price ask">Ask for price</span>';
+  const myFree = isFree(i) && !gone && FREE_PICK===i.code && eligible();
+  const tag = gone?"": myFree?'<span class="tag free">✓ Your freebie</span>': isFree(i)?'<span class="tag free">Freebie</span>':"";
+  const price = isFree(i) ? `<span class="price ask">Free with ${peso(CONFIG.freebieEvery)}</span>` : i.price? `<span class="price">${peso(i.price)}</span>` : '<span class="price ask">Ask for price</span>';
   const quick = (!sold && !isRes(i) && !isFree(i)) ? `<span class="quick${inCart(i.code)?" in":""}" role="button" aria-label="${inCart(i.code)?"Remove from cart":"Add to cart"}" data-quick="${esc(i.code)}">${inCart(i.code)?"✓":"+"}</span>` : "";
   const many=ims.length>1;
   const media = ims.length ? `<div class="track">${ims.map((m,n)=>`<img loading="lazy" src="${esc(m.thumb||m.src)}" alt="${esc(i.name)}${n?" photo "+(n+1):""}">`).join("")}</div>`
@@ -639,8 +686,12 @@ function openItem(code, keepScroll){
   if(sold) action=`<p class="note">This one's gone. Check the rest of the closet.</p>`;
   else if(res) action=`<button class="pill solid cta" id="wait">Ask to be next in line</button><p class="note">This item is reserved. Tap to message me and I'll let you know if it frees up.</p>`;
   else if(isFree(i)){
-    const el=eligible();
-    action = `<button class="pill solid cta" id="goShop">Shop to unlock freebies</button><p class="note">${el?`Your cart unlocks ${el} freebie${el===1?"":"s"}. `:""}You'll pick your freebie${CONFIG.freebieMax>1?"s":""} when you pay on Messenger. Just mention the code (${esc(code)}).</p>`;
+    const f=chosenFree(), mine=f&&f.code===code;
+    action = !eligible()
+      ? `<button class="pill solid cta" id="goShop">Shop to unlock a freebie</button><p class="note">Spend ${peso(CONFIG.freebieEvery-subtotal())} more and you can pick this as your free item.</p>`
+      : mine
+      ? `<button class="pill cta" id="act">✓ Your freebie · Remove</button><button class="pill solid cta" id="goCart" style="margin-top:10px">View cart and check out</button>`
+      : `<button class="pill solid cta" id="act">Pick as my freebie</button><p class="note">${f?`This swaps out ${esc(f.name)}. `:""}You get 1 freebie per person.</p>`;
   } else action = inc ? `<button class="pill cta" id="act">✓ In your cart · Remove</button><button class="pill solid cta" id="goCart" style="margin-top:10px">View cart and check out</button>`
       : `<button class="pill solid cta" id="act">Add to cart</button>`;
   $("#sheet").innerHTML=`<button class="x" aria-label="Close" onclick="closeItem()">×</button>
@@ -659,7 +710,7 @@ function openItem(code, keepScroll){
         <dt>Status</dt><dd>${sold?(isFree(i)?"Given away":"Sold"):res?"Reserved":"Available"}</dd>
       </dl>
       ${i.desc?`<p class="desc">${linkify(i.desc)}</p>`:""}
-      ${isFree(i)?`<div class="freebox">Freebies come with orders: every ₱${CONFIG.freebieEvery} in one order gets you 1, max ${CONFIG.freebieMax} per person. You choose when you pay.</div>`:""}
+      ${isFree(i)?`<div class="freebox">Freebies come with orders: spend ${peso(CONFIG.freebieEvery)} in one order and you get 1. One freebie per person.</div>`:""}
       ${action}
     </div>
   </div>`;
@@ -696,7 +747,7 @@ let tt; function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("s
 /* ---------- wiring ---------- */
 $("#rules").innerHTML = CONFIG.rules.map(r=>`<li>${esc(r)}</li>`).join("");
 $("#shipFrom").textContent = "Ships from " + CONFIG.location;
-const mq=[`Every ₱${CONFIG.freebieEvery} gets you a free item`,`Max ${CONFIG.freebieMax} freebies per person`,`Ships from ${CONFIG.location}`,"Pole & aerial, activewear and more"];
+const mq=[`Spend ₱${CONFIG.freebieEvery}, get a free item`,`One freebie per person`,`Ships from ${CONFIG.location}`,"Pole & aerial, activewear and more"];
 $("#marq").innerHTML = [...mq,...mq,...mq,...mq].map(t=>`<span>${esc(t)} ✦</span>`).join("");
 $("#howBtn").onclick=()=>{const o=$("#howto").classList.toggle("open");$("#howBtn").classList.toggle("on",o);$("#howBtn").setAttribute("aria-expanded",o)};
 $("#filterBtn").onclick=()=>{const o=$("#panel").classList.toggle("open");$("#filterBtn").setAttribute("aria-expanded",o)};
