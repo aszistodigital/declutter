@@ -128,8 +128,10 @@ main{padding:22px var(--pad) 80px}
 .tag.free{background:var(--paper)}
 .empty-ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--serif);font-size:clamp(30px,5vw,48px);font-style:italic;color:#b5ab9d;padding:12px}
 .empty-ph small{display:block;font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
-.sold .ph{filter:grayscale(1)}
-.sold .ph::after{content:"Sold";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:52px;color:var(--paper);background:rgba(13,13,13,.45)}
+.gone{cursor:default;pointer-events:none}
+.gone .ph{filter:grayscale(1)}
+.gone .info{opacity:.55}
+.gone .ph::after{content:attr(data-st);position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:52px;color:var(--paper);background:rgba(13,13,13,.45)}
 .info .brand{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .info .name{font-size:16px;font-weight:600;line-height:1.25;margin:3px 0 6px;text-transform:none}
 .info .name::first-letter{text-transform:uppercase}
@@ -327,7 +329,7 @@ body{padding-bottom:64px}
       <div class="fgroup"><h3>Condition</h3><div class="chips" id="conds"></div></div>
       <div class="fgroup"><h3>Price</h3><div class="chips" id="prices"></div></div>
       <div class="fgroup"><h3>Show</h3>
-        <label class="toggle"><input type="checkbox" id="hideSold"> Hide sold items</label>
+        <label class="toggle"><input type="checkbox" id="hideSold"> Hide sold and reserved</label>
         <p style="margin-top:14px"><button class="clear" id="clearAll">Clear all filters</button></p>
       </div>
     </div></div></div>
@@ -399,6 +401,7 @@ let ITEMS = [], IMAGES = {};
 const state = {q:"", section:"all", sizes:new Set(), types:new Set(), conds:new Set(), price:null, hideSold:false, sort:"featured"};
 const isSold = i => /sold|given away/i.test(i.status);
 const isRes = i => /reserved/i.test(i.status);
+const isGone = i => isSold(i) || isRes(i);
 const isFree = i => i.letter==="F";
 
 /* ---------- cart ---------- */
@@ -496,7 +499,7 @@ function barClick(){ if(paid().length) openCart(); else { state.section="Freebie
 function showPromo(force){
   let seen=false; try{seen=sessionStorage.getItem("tc_promo")==="1"}catch(e){}
   if(seen&&!force) return;
-  const frees=ITEMS.filter(i=>isFree(i)&&!isSold(i));
+  const frees=ITEMS.filter(i=>isFree(i)&&!isGone(i));
   const card=i=>{const im=imgsOf(i.code)[0];return `<div class="pcard">${im?`<img src="${esc(im.thumb||im.src)}" alt="">`:`<div class="pe"></div>`}<span>${esc(i.name)}</span></div>`};
   const row=frees.map(card).join("");
   $("#promoBox").innerHTML=`<button class="x" aria-label="Close" id="promoX">×</button>
@@ -578,26 +581,26 @@ function filtered(){
     if(state.types.size&&!state.types.has(i.type)) return false;
     if(state.conds.size&&!state.conds.has(i.cond)) return false;
     if(state.price){const b=PRICE_BUCKETS.find(x=>x[0]===state.price); if(i.price==null||i.price<b[2]||i.price>b[3]) return false}
-    if(state.hideSold&&isSold(i)) return false;
+    if(state.hideSold&&isGone(i)) return false;
     if(q&&!`${i.code} ${i.brand} ${i.name} ${i.type} ${i.desc} ${i.section}`.toLowerCase().includes(q)) return false;
     return true;
   });
-  const soldLast=(a,b)=>(isSold(a)?1:0)-(isSold(b)?1:0);
+  const soldLast=(a,b)=>(isGone(a)?1:0)-(isGone(b)?1:0);
   const cmp={featured:(a,b)=>a.order-b.order, low:(a,b)=>(a.price??1e9)-(b.price??1e9), high:(a,b)=>(b.price??-1)-(a.price??-1),
     new:(a,b)=>(a.cond.startsWith("Brand new")?0:1)-(b.cond.startsWith("Brand new")?0:1)||a.order-b.order}[state.sort];
   return list.sort((a,b)=>soldLast(a,b)||cmp(a,b));
 }
 const imgsOf = code => IMAGES[code] || [];
 function cardHTML(i,k){
-  const ims=imgsOf(i.code); const sold=isSold(i);
-  const tag = isRes(i)?'<span class="tag res">Reserved</span>': isFree(i)?'<span class="tag free">Freebie</span>':"";
+  const ims=imgsOf(i.code); const sold=isSold(i), gone=isGone(i);
+  const tag = gone?"": isFree(i)?'<span class="tag free">Freebie</span>':"";
   const price = isFree(i) ? '<span class="price ask">Free with ₱500</span>' : i.price? `<span class="price">${peso(i.price)}</span>` : '<span class="price ask">Ask for price</span>';
   const quick = (!sold && !isRes(i) && !isFree(i)) ? `<span class="quick${inCart(i.code)?" in":""}" role="button" aria-label="${inCart(i.code)?"Remove from cart":"Add to cart"}" data-quick="${esc(i.code)}">${inCart(i.code)?"✓":"+"}</span>` : "";
   const many=ims.length>1;
   const media = ims.length ? `<div class="track">${ims.map((m,n)=>`<img loading="lazy" src="${esc(m.thumb||m.src)}" alt="${esc(i.name)}${n?" photo "+(n+1):""}">`).join("")}</div>`
     : `<div class="empty-ph"><div>Photo soon</div></div>`;
-  return `<div class="card${sold?" sold":""}" role="button" tabindex="0" style="animation-delay:${Math.min(k,16)*45}ms" data-code="${esc(i.code)}">
-    <div class="ph">${media}${i.size?`<span class="size">${esc(i.size)}</span>`:""}${tag}${quick}
+  return `<div class="card${gone?" gone":""}" ${gone?'aria-disabled="true"':'role="button" tabindex="0"'} style="animation-delay:${Math.min(k,16)*45}ms" data-code="${esc(i.code)}">
+    <div class="ph"${gone?` data-st="${sold?(isFree(i)?"Given away":"Sold"):"Reserved"}"`:""}>${media}${i.size?`<span class="size">${esc(i.size)}</span>`:""}${tag}${quick}
       ${many?`<span class="nav l" role="button" aria-label="Previous photo" data-nav="-1">‹</span><span class="nav r" role="button" aria-label="Next photo" data-nav="1">›</span>`:""}</div>
     ${many?`<div class="cdots">${ims.map((_,n)=>`<i class="${n?"":"on"}"></i>`).join("")}</div>`:`<div class="cdots"></div>`}
     <div class="info"><div class="brand">${esc(i.brand||i.section)}</div><div class="name">${esc(i.name)}</div>
@@ -610,6 +613,7 @@ function render(){
   g.innerHTML = list.length? list.map(cardHTML).join("") : `<div class="none" style="grid-column:1/-1"><p>Nothing here yet.</p><button class="pill" onclick="resetAll()">Clear filters</button></div>`;
   if(render.done) g.classList.add("settled"); render.done=true;
   g.querySelectorAll(".card").forEach(c=>{
+    if(c.classList.contains("gone")) return;
     c.onclick=e=>{
       const q=e.target.closest("[data-quick]"); if(q){e.stopPropagation();toggleCart(q.dataset.quick);return}
       const nv=e.target.closest("[data-nav]"); if(nv){e.stopPropagation();const t=c.querySelector(".track");t.scrollBy({left:t.clientWidth*(+nv.dataset.nav),behavior:"smooth"});return}
@@ -626,6 +630,7 @@ function resetAll(){Object.assign(state,{q:"",section:"all",price:null,hideSold:
 function linkify(t){return esc(t).replace(/(https?:\/\/[^\s]+)/g,(u)=>`<a href="${u}" target="_blank" rel="noopener">${/tiktok/.test(u)?"Watch the video on TikTok":"See link"}</a>`)}
 function openItem(code, keepScroll){
   const i=ITEMS.find(x=>x.code===code); if(!i) return;
+  if(isGone(i)){ if($("#dlg").open){ closeItem(); toast(`${code} was just ${isRes(i)?"reserved":"sold"}.`) } else if(location.hash) history.replaceState(null,"",location.pathname+location.search); return }
   const ims=imgsOf(code); const sold=isSold(i), res=isRes(i), inc=inCart(code);
   const slides = ims.length? ims.map(m=>{const l=m.label||(m.store?"Brand photo":"");return `<div class="slide"><img class="${m.fit==="contain"?"contain":""}" src="${esc(m.src)}" alt="${esc(i.name)}">${l?`<span class="lbl">${esc(l)}</span>`:""}</div>`}).join("")
     : `<div class="slide"><div class="empty-ph"><div>${esc(code)}<small>Photo soon</small></div></div></div>`;
