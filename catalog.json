@@ -143,6 +143,17 @@
   "Description": "Removable pads/cups"
  },
  {
+  "Code": "P-014",
+  "Brand": "Sistersexi",
+  "Item name": "pink halter and ballerina bottom set",
+  "Type": "Set/Bodysuit",
+  "Size": "XS",
+  "Condition": "Gently used",
+  "Price": "₱399",
+  "Status": "",
+  "Description": "Removable pads/cups"
+ },
+ {
   "Code": "X-001",
   "Brand": "Adidas",
   "Item name": "adjustable sports bra",
@@ -150,6 +161,17 @@
   "Size": "S",
   "Condition": "Like new",
   "Price": "₱399",
+  "Status": "",
+  "Description": ""
+ },
+ {
+  "Code": "X-002",
+  "Brand": "Adidas",
+  "Item name": "capri leggings ",
+  "Type": "Leggings & pants",
+  "Size": "XS",
+  "Condition": "Like new",
+  "Price": "₱280",
   "Status": "",
   "Description": ""
  },
@@ -198,12 +220,34 @@
   "Description": ""
  },
  {
+  "Code": "B-003",
+  "Brand": "Shein",
+  "Item name": "pink ruffled shorts",
+  "Type": "Shorts",
+  "Size": "S",
+  "Condition": "Gently used",
+  "Price": "₱99",
+  "Status": "",
+  "Description": ""
+ },
+ {
   "Code": "D-001",
   "Brand": "Shein",
   "Item name": "scoop back burgundy aerial dress",
   "Type": "Dress",
   "Size": "XS",
   "Condition": "Brand new/Unused",
+  "Price": "₱199",
+  "Status": "",
+  "Description": ""
+ },
+ {
+  "Code": "D-002",
+  "Brand": "H&M",
+  "Item name": "black bodycon mini dress",
+  "Type": "Dress",
+  "Size": "S",
+  "Condition": "Like new",
   "Price": "₱199",
   "Status": "",
   "Description": ""
@@ -317,5 +361,16 @@
   "Price": "",
   "Status": "",
   "Description": "4 g, with vitamin E, hyaluronic acid and jojoba oil"
+ },
+ {
+  "Code": "F-007",
+  "Brand": "KKV",
+  "Item name": "Hello Cat crew socks",
+  "Type": "Accessory / Gear",
+  "Size": "FS",
+  "Condition": "Brand new/Unused",
+  "Price": "",
+  "Status": "",
+  "Description": "Fits 24 to 26 cm feet, still in packaging"
  }
 ]
