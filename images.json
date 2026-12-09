@@ -759,5 +759,41 @@
    "src": "images/F-011-1.jpg",
    "thumb": "images/thumb/F-011-1.jpg"
   }
+ ],
+ "P-020": [
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-020-3.jpg",
+   "thumb": "images/thumb/P-020-3.jpg"
+  },
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-020-4.jpg",
+   "thumb": "images/thumb/P-020-4.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-020-1.jpg",
+   "thumb": "images/thumb/P-020-1.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-020-2.jpg",
+   "thumb": "images/thumb/P-020-2.jpg"
+  }
+ ],
+ "T-003": [
+  {
+   "store": true,
+   "src": "images/T-003-2.jpg",
+   "thumb": "images/thumb/T-003-2.jpg"
+  },
+  {
+   "store": true,
+   "src": "images/T-003-1.jpg",
+   "thumb": "images/thumb/T-003-1.jpg"
+  }
  ]
 }

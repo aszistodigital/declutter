@@ -62,7 +62,7 @@
   "Size": "S",
   "Condition": "Brand new/Unused",
   "Price": "₱899",
-  "Status": "Reserved",
+  "Status": "Sold",
   "Description": ""
  },
  {
@@ -205,6 +205,17 @@
   "Size": "S",
   "Condition": "Gently used",
   "Price": "₱450",
+  "Status": "Reserved",
+  "Description": ""
+ },
+ {
+  "Code": "P-020",
+  "Brand": "Shein",
+  "Item name": "black mesh heart top and bottom set",
+  "Type": "Set/Bodysuit",
+  "Size": "S",
+  "Condition": "Gently used",
+  "Price": "₱180",
   "Status": "",
   "Description": ""
  },
@@ -257,9 +268,9 @@
   "Brand": "Gymshark",
   "Item name": "gray sportswear set",
   "Type": "Set/Bodysuit",
-  "Size": "",
-  "Condition": "",
-  "Price": "",
+  "Size": "XS",
+  "Condition": "Gently used",
+  "Price": "₱399",
   "Status": "",
   "Description": ""
  },
@@ -287,13 +298,13 @@
  },
  {
   "Code": "T-003",
-  "Brand": "Shein",
-  "Item name": "nude bodysuit",
-  "Type": "Set/Bodysuit",
+  "Brand": "Adidas",
+  "Item name": "one shoulder logo crop top in black",
+  "Type": "Top",
   "Size": "XS",
-  "Condition": "Like new",
-  "Price": "₱99",
-  "Status": "VOID",
+  "Condition": "Gently used",
+  "Price": "₱250",
+  "Status": "",
   "Description": ""
  },
  {
