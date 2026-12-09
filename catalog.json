@@ -7,7 +7,7 @@
   "Size": "XS",
   "Condition": "Like new",
   "Price": "₱299",
-  "Status": "Reserved",
+  "Status": "Sold",
   "Description": ""
  },
  {
@@ -29,7 +29,7 @@
   "Size": "S",
   "Condition": "Brand new/Unused",
   "Price": "₱450",
-  "Status": "Reserved",
+  "Status": "Sold",
   "Description": ""
  },
  {
@@ -117,7 +117,7 @@
   "Size": "S",
   "Condition": "Brand new/Unused",
   "Price": "₱199",
-  "Status": "Reserved",
+  "Status": "Sold",
   "Description": ""
  },
  {
@@ -128,7 +128,7 @@
   "Size": "XS",
   "Condition": "Brand new/Unused",
   "Price": "₱199",
-  "Status": "Reserved",
+  "Status": "Sold",
   "Description": ""
  },
  {
@@ -139,7 +139,7 @@
   "Size": "XS",
   "Condition": "Like new",
   "Price": "₱150",
-  "Status": "Reserved",
+  "Status": "Sold",
   "Description": "Removable pads/cups"
  },
  {
@@ -150,7 +150,7 @@
   "Size": "XS",
   "Condition": "Gently used",
   "Price": "₱399",
-  "Status": "Reserved",
+  "Status": "Sold",
   "Description": "Removable pads/cups"
  },
  {
@@ -348,7 +348,7 @@
   "Size": "XS",
   "Condition": "Brand new/Unused",
   "Price": "₱199",
-  "Status": "Reserved",
+  "Status": "Sold",
   "Description": ""
  },
  {
@@ -381,7 +381,7 @@
   "Size": "XS",
   "Condition": "Gently used",
   "Price": "₱350",
-  "Status": "Reserved",
+  "Status": "Sold",
   "Description": ""
  },
  {

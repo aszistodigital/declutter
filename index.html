@@ -323,7 +323,7 @@ body{padding-bottom:64px}
         <input id="q" type="search" placeholder="Search" autocomplete="off">
       </label>
       <select class="sort" id="sort" aria-label="Sort">
-        <option value="featured">Featured</option>
+        <option value="newest">Newest</option>
         <option value="low">Price: low to high</option>
         <option value="high">Price: high to low</option>
         <option value="new">Brand new first</option>
@@ -411,7 +411,7 @@ const peso = n => "₱" + Number(n).toLocaleString("en-PH");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cap = s => s ? s[0].toUpperCase()+s.slice(1) : s;
 let ITEMS = [], IMAGES = {};
-const state = {q:"", section:"all", sizes:new Set(), types:new Set(), conds:new Set(), price:null, hideSold:false, sort:"featured"};
+const state = {q:"", section:"all", sizes:new Set(), types:new Set(), conds:new Set(), price:null, hideSold:false, sort:"newest"};
 const isSold = i => /sold|given away/i.test(i.status);
 const isRes = i => /reserved/i.test(i.status);
 const isGone = i => isSold(i) || isRes(i);
@@ -580,7 +580,8 @@ function normalize(rows){
     return {code, letter, section:SECTIONS[letter]||"Other", brand:(r["Brand"]||"").trim(), name:(r["Item name"]||"").trim(),
       type:r["Type"]||"", size:(r["Size"]||"").trim(), cond:r["Condition"]||"", price:letter==="F"?null:priceNum,
       status:(r["Status"]||"").trim(), desc:r["Description"]||"", order:i};
-  }).filter(x=>x.code && x.name && !/^(void|donated)$/i.test(x.status));
+  }).filter(x=>x.code && x.name && !/^(void|donated)$/i.test(x.status))
+    .filter(x=>!(isFree(x) && isGone(x)));   // taken freebies are hidden, not greyed out
 }
 async function load(){
   try{ IMAGES = await (await fetch("images.json",{cache:"no-cache"})).json() }catch(e){ IMAGES={} }
@@ -590,6 +591,8 @@ async function load(){
   }
   if(!rows){ try{ rows = await (await fetch("catalog.json",{cache:"no-cache"})).json(); src="snapshot" }catch(e){ rows=[] } }
   ITEMS = normalize(rows);
+  // images.json is kept in upload order (new codes go at the end), so a later spot means a newer upload. No photo yet = after the rest.
+  const up={}; Object.keys(IMAGES).forEach((c,n)=>up[c]=n+1); ITEMS.forEach(i=>i.up=up[i.code]||0);
   // drop cart items that sold or disappeared
   const before=CART.filter(c=>c[0]!=="F").length; CART=CART.filter(c=>{const i=ITEMS.find(x=>x.code===c);return i&&!isSold(i)&&!isRes(i)&&!isFree(i)}); if(CART.length!==before) toast("Some items in your cart are no longer available.");
   saveCart();
@@ -632,8 +635,9 @@ function filtered(){
     return true;
   });
   const soldLast=(a,b)=>(isGone(a)?1:0)-(isGone(b)?1:0);
-  const cmp={featured:(a,b)=>a.order-b.order, low:(a,b)=>(a.price??1e9)-(b.price??1e9), high:(a,b)=>(b.price??-1)-(a.price??-1),
-    new:(a,b)=>(a.cond.startsWith("Brand new")?0:1)-(b.cond.startsWith("Brand new")?0:1)||a.order-b.order}[state.sort];
+  const newest=(a,b)=>(isFree(a)?1:0)-(isFree(b)?1:0)||b.up-a.up||a.order-b.order;   // freebies after the items for sale
+  const cmp={newest, low:(a,b)=>(a.price??1e9)-(b.price??1e9), high:(a,b)=>(b.price??-1)-(a.price??-1),
+    new:(a,b)=>(a.cond.startsWith("Brand new")?0:1)-(b.cond.startsWith("Brand new")?0:1)||newest(a,b)}[state.sort];
   return list.sort((a,b)=>soldLast(a,b)||cmp(a,b));
 }
 const imgsOf = code => IMAGES[code] || [];
