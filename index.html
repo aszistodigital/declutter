@@ -744,14 +744,23 @@ $("#dlg").addEventListener("cancel",e=>{ e.preventDefault(); closeItem() });
 $("#cartDlg").addEventListener("click",e=>{ if(e.target.id==="cartDlg") $("#cartDlg").close() });
 function openFromHash(){ const c=decodeURIComponent(location.hash.slice(1)).toUpperCase(); if(c==="CART") openCart(); else if(c) openItem(c) }
 
+// Phones: open Messenger in the same tab right away, so the tap can hand off to the Messenger app
+// (a new tab opened after a delay makes Safari load m.me as a web page instead). The cart is saved,
+// so tapping back returns to it. Computers keep a new tab.
+const IS_TOUCH = matchMedia("(pointer:coarse)").matches;
+function openMessenger(){ if(IS_TOUCH) location.href=CONFIG.messenger; else window.open(CONFIG.messenger,"_blank") }
 async function sendMsg(text, okMsg){
   let copied=false;
-  try{ await navigator.clipboard.writeText(text); copied=true }catch(e){
-    try{ const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();copied=document.execCommand("copy");t.remove() }catch(_){}
+  try{
+    // Don't wait long, so the open still counts as part of the tap
+    await Promise.race([navigator.clipboard.writeText(text), new Promise((_,no)=>setTimeout(no,400))]);
+    copied=true;
+  }catch(e){
+    try{ const t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();t.setSelectionRange(0,text.length);copied=document.execCommand("copy");t.remove() }catch(_){}
   }
   if(!copied){ prompt("Copy this message, then paste it in Messenger:", text) }
   else toast(okMsg);
-  setTimeout(()=>window.open(CONFIG.messenger,"_blank"),copied?700:100);
+  openMessenger();
 }
 let tt; function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2800)}
 
@@ -762,10 +771,10 @@ const mq=[`Spend ₱${CONFIG.freebieEvery}, get a free item`,`One freebie per pe
 $("#marq").innerHTML = [...mq,...mq,...mq,...mq].map(t=>`<span>${esc(t)} ✦</span>`).join("");
 $("#howBtn").onclick=()=>{const o=$("#howto").classList.toggle("open");$("#howBtn").classList.toggle("on",o);$("#howBtn").setAttribute("aria-expanded",o)};
 $("#filterBtn").onclick=()=>{const o=$("#panel").classList.toggle("open");$("#filterBtn").setAttribute("aria-expanded",o)};
-$("#msgTop").onclick=()=>window.open(CONFIG.messenger,"_blank");
+$("#msgTop").onclick=openMessenger;
 const msgShort = CONFIG.messenger.replace(/^https?:\/\//,"");
-["#msgLink","#qrRaw"].forEach(s=>{const a=$(s);a.href=CONFIG.messenger;a.textContent=msgShort});
-$("#qrOpen").href=CONFIG.messenger;
+["#msgLink","#qrRaw"].forEach(s=>{const a=$(s);if(!a)return;a.href=CONFIG.messenger;a.textContent=msgShort;if(IS_TOUCH)a.removeAttribute("target")});
+$("#qrOpen").href=CONFIG.messenger; if(IS_TOUCH) $("#qrOpen").removeAttribute("target");
 const qrDlg=$("#qrDlg");
 $("#qrBtn").onclick=()=>{ if(!qrDlg.open) qrDlg.showModal() };
 $("#qrX").onclick=()=>qrDlg.close();
