@@ -906,6 +906,18 @@
  "P-025": [
   {
    "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-025-3.jpg",
+   "thumb": "images/thumb/P-025-3.jpg"
+  },
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-025-4.jpg",
+   "thumb": "images/thumb/P-025-4.jpg"
+  },
+  {
+   "store": false,
    "src": "images/P-025-1.jpg",
    "thumb": "images/thumb/P-025-1.jpg"
   },
