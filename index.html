@@ -637,7 +637,8 @@ function filtered(){
     if(q&&!`${i.code} ${i.brand} ${i.name} ${i.type} ${i.desc} ${i.section}`.toLowerCase().includes(q)) return false;
     return true;
   });
-  const soldLast=(a,b)=>(isSold(a)?1:0)-(isSold(b)?1:0);   // only sold items drop to the end; reserved ones keep their place (still greyed out)
+  const tier=i=>isSold(i)?2:isRes(i)?1:0;
+  const soldLast=(a,b)=>tier(a)-tier(b);   // available first, then reserved (greyed out), then sold at the very end
   const rank=(list,v)=>{const k=(list||[]).indexOf(v);return k<0?1e9:k};
   // freebies after the items for sale; pinned codes first, then the sections listed in CONFIG, then newest uploads
   const newest=(a,b)=>(isFree(a)?1:0)-(isFree(b)?1:0)||rank(CONFIG.pinFirst,a.code)-rank(CONFIG.pinFirst,b.code)||rank(CONFIG.sectionsFirst,a.letter)-rank(CONFIG.sectionsFirst,b.letter)||b.up-a.up||a.order-b.order;
