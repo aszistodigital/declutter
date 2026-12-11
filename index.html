@@ -388,7 +388,7 @@ const CONFIG = {
   freebieEvery: 500,
   freebieMax: 1,   // one freebie per person
   // Default sort: these codes come first, in this order, then these sections, then everything else newest first.
-  pinFirst: ["P-004"],
+  pinFirst: ["P-004", "F-012"],   // P-004 leads the items for sale; F-012 (silver garter) leads the freebies
   sectionsFirst: ["P"],
   delivery: [
     ["Meetup or pickup in Fairview, QC", "We'll agree on a spot and time."],
@@ -436,7 +436,8 @@ const eligible = () => Math.min(CONFIG.freebieMax, Math.floor(subtotal()/CONFIG.
 // tc_free: "auto" = pick one for them, "none" = they unselected, otherwise the chosen F code.
 // Picking doesn't reserve anything; Trixie confirms on Messenger.
 let FREE_PICK = store.get("tc_free", "auto");
-const freePool = () => ITEMS.filter(i=>isFree(i)&&!isGone(i));
+const pinRank = i => {const k=CONFIG.pinFirst.indexOf(i.code);return k<0?1e9:k};
+const freePool = () => ITEMS.filter(i=>isFree(i)&&!isGone(i)).sort((a,b)=>pinRank(a)-pinRank(b));   // pinned freebies lead the picker
 function chosenFree(){
   if(eligible()<1) return null;
   const pool=freePool(); if(!pool.length) return null;
@@ -548,7 +549,7 @@ function barClick(){ if(paid().length) openCart(); else { state.section="Freebie
 function showPromo(force){
   let seen=false; try{seen=sessionStorage.getItem("tc_promo")==="1"}catch(e){}
   if(seen&&!force) return;
-  const frees=ITEMS.filter(i=>isFree(i)&&!isGone(i));
+  const frees=freePool();
   const card=i=>{const im=imgsOf(i.code)[0];return `<div class="pcard">${im?`<img src="${esc(im.thumb||im.src)}" alt="">`:`<div class="pe"></div>`}<span>${esc(i.name)}</span></div>`};
   const row=frees.map(card).join("");
   $("#promoBox").innerHTML=`<button class="x" aria-label="Close" id="promoX">×</button>
