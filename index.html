@@ -387,6 +387,9 @@ const CONFIG = {
   sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9oQRgcpe3ROST4h8k8eIaufTEBCWWNcnhI29K09ScqyVxkXdlHMVrfbXaFABTAeKi4a0k72o9u9KL/pub?gid=11&single=true&output=csv",
   freebieEvery: 500,
   freebieMax: 1,   // one freebie per person
+  // Default sort: these codes come first, in this order, then these sections, then everything else newest first.
+  pinFirst: ["P-004"],
+  sectionsFirst: ["P"],
   delivery: [
     ["Meetup or pickup in Fairview, QC", "We'll agree on a spot and time."],
     ["Lalamove or Grab from Fairview", "You book and pay for the ride."],
@@ -635,7 +638,9 @@ function filtered(){
     return true;
   });
   const soldLast=(a,b)=>(isGone(a)?1:0)-(isGone(b)?1:0);
-  const newest=(a,b)=>(isFree(a)?1:0)-(isFree(b)?1:0)||b.up-a.up||a.order-b.order;   // freebies after the items for sale
+  const rank=(list,v)=>{const k=(list||[]).indexOf(v);return k<0?1e9:k};
+  // freebies after the items for sale; pinned codes first, then the sections listed in CONFIG, then newest uploads
+  const newest=(a,b)=>(isFree(a)?1:0)-(isFree(b)?1:0)||rank(CONFIG.pinFirst,a.code)-rank(CONFIG.pinFirst,b.code)||rank(CONFIG.sectionsFirst,a.letter)-rank(CONFIG.sectionsFirst,b.letter)||b.up-a.up||a.order-b.order;
   const cmp={newest, low:(a,b)=>(a.price??1e9)-(b.price??1e9), high:(a,b)=>(b.price??-1)-(a.price??-1),
     new:(a,b)=>(a.cond.startsWith("Brand new")?0:1)-(b.cond.startsWith("Brand new")?0:1)||newest(a,b)}[state.sort];
   return list.sort((a,b)=>soldLast(a,b)||cmp(a,b));
