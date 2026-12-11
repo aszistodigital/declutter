@@ -795,5 +795,112 @@
    "src": "images/P-020-2.jpg",
    "thumb": "images/thumb/P-020-2.jpg"
   }
+ ],
+ "P-024": [
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-024-3.jpg",
+   "thumb": "images/thumb/P-024-3.jpg"
+  },
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-024-4.jpg",
+   "thumb": "images/thumb/P-024-4.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-024-1.jpg",
+   "thumb": "images/thumb/P-024-1.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-024-2.jpg",
+   "thumb": "images/thumb/P-024-2.jpg"
+  }
+ ],
+ "P-023": [
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-023-4.jpg",
+   "thumb": "images/thumb/P-023-4.jpg"
+  },
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-023-5.jpg",
+   "thumb": "images/thumb/P-023-5.jpg"
+  },
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-023-6.jpg",
+   "thumb": "images/thumb/P-023-6.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-023-1.jpg",
+   "thumb": "images/thumb/P-023-1.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-023-2.jpg",
+   "thumb": "images/thumb/P-023-2.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-023-3.jpg",
+   "thumb": "images/thumb/P-023-3.jpg"
+  }
+ ],
+ "P-022": [
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-022-3.jpg",
+   "thumb": "images/thumb/P-022-3.jpg"
+  },
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-022-4.jpg",
+   "thumb": "images/thumb/P-022-4.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-022-1.jpg",
+   "thumb": "images/thumb/P-022-1.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-022-2.jpg",
+   "thumb": "images/thumb/P-022-2.jpg"
+  }
+ ],
+ "P-021": [
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-021-3.jpg",
+   "thumb": "images/thumb/P-021-3.jpg"
+  },
+  {
+   "store": false,
+   "label": "AI styled preview",
+   "src": "images/P-021-4.jpg",
+   "thumb": "images/thumb/P-021-4.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-021-1.jpg",
+   "thumb": "images/thumb/P-021-1.jpg"
+  },
+  {
+   "store": false,
+   "src": "images/P-021-2.jpg",
+   "thumb": "images/thumb/P-021-2.jpg"
+  }
  ]
 }
